@@ -16,7 +16,15 @@ jobs:
       - name: Signing
         shell: pwsh
         run: |
-          $env:CHECK_SECRET | Out-File -FilePath sign.json
+          $config = $env:CHECK_SECRET | ConvertFrom-Json -AsHashtable
+          if ($env:FUHOUSE_COOKIE) {
+            $profiles = @($config.profiles | Where-Object { $_.platform -eq 'fuhouse' })
+            if ($profiles.Count -ne 1) { throw 'FUHOUSE_COOKIE requires exactly one Fuhouse profile' }
+            $cookies = @($profiles[0].cookies -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -notmatch '^PHPSESSID=' })
+            $profiles[0].cookies = (@($cookies) + $env:FUHOUSE_COOKIE) -join '; '
+          }
+          $config | ConvertTo-Json -Depth 100 | Set-Content -Path sign.json -Encoding utf8
           .\sign.ps1
         env:
           CHECK_SECRET: ${{ secrets.CHECK_SECRET }}
+          FUHOUSE_COOKIE: ${{ secrets.FUHOUSE_COOKIE }}
