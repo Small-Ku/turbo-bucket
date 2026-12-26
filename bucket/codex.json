@@ -3,21 +3,33 @@
 	"description": "OpenAI's Codex AI coding assistant",
 	"homepage": "https://github.com/openai/codex",
 	"license": "Apache-2.0",
-	"url": "http://www.gstatic.com/generate_204#/dummy",
-	"hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-	"bin": [["node_modules\\.bin\\codex.ps1", "codex"]],
-	"installer": {
-		"script": "pushd $original_dir; pnpm add @openai/codex@0.180.0; popd;"
+	"architecture": {
+		"64bit": {
+			"url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
+			"hash": "d2a45511115ca306fe7827d55e202af3ac25a200962a6ac4cdbb35a621dcfa8b"
+		},
+		"arm64": {
+			"url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-aarch64-pc-windows-msvc.tar.gz",
+			"hash": "9cffd269f31e71f7910ce3f1517a272a931cd9a57fedc087a6e31dbae67130bd"
+		}
 	},
-	"post_uninstall": "pnpm store prune",
-	"depends": ["pnpm", "nodejs"],
+	"bin": [["bin\\codex.exe", "codex"]],
 	"checkver": {
-		"url": "https://registry.npmjs.org/@openai/codex/latest",
-		"jsonpath": "$.version"
+		"github": "https://api.github.com/repos/openai/codex/releases",
+		"jsonpath": "$..tag_name",
+		"regex": "rust-v(\\d+\\.\\d+\\.\\d+)(?![^\\d]*alpha|[^\\d]*beta|[^\\d]*rc|[^\\d]*preview)"
 	},
 	"autoupdate": {
-		"installer": {
-			"script": "pushd $original_dir; pnpm add @openai/codex@$version; popd;"
+		"architecture": {
+			"64bit": {
+				"url": "https://github.com/openai/codex/releases/download/rust-v$version/codex-package-x86_64-pc-windows-msvc.tar.gz"
+			},
+			"arm64": {
+				"url": "https://github.com/openai/codex/releases/download/rust-v$version/codex-package-aarch64-pc-windows-msvc.tar.gz"
+			}
+		},
+		"hash": {
+			"url": "$baseurl/codex-package_SHA256SUMS"
 		}
 	}
 }
