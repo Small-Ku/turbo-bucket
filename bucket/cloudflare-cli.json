@@ -1,0 +1,27 @@
+{
+	"version": "1.4.0",
+	"description": "Cloudflare CLI for the Cloudflare API and Workers",
+	"homepage": "https://developers.cloudflare.com/cf/",
+	"license": "Apache-2.0",
+	"url": "https://registry.npmjs.org/cf/-/cf-1.4.0.tgz#/cf.tgz_",
+	"hash": "a7a2f64e0043575a95d843e843a4d09d23a216852ddc2ff5123383733ea90ec5",
+	"depends": ["pnpm", "nodejs"],
+	"bin": [
+		["node_modules\\.bin\\cf.ps1", "cf"],
+		["node_modules\\.bin\\cloudflare.ps1", "cloudflare"]
+	],
+	"installer": {
+		"script": [
+			"Rename-Item -LiteralPath (Join-Path $dir 'cf.tgz_') -NewName 'cf.tgz'",
+			"Push-Location $dir",
+			"try { pnpm --allow-build=workerd add '.\\cf.tgz'; if ($LASTEXITCODE -ne 0) { throw 'Cloudflare CLI installation failed' } } finally { Pop-Location }"
+		]
+	},
+	"checkver": {
+		"url": "https://registry.npmjs.org/cf/latest",
+		"jsonpath": "$.version"
+	},
+	"autoupdate": {
+		"url": "https://registry.npmjs.org/cf/-/cf-$version.tgz#/cf.tgz_"
+	}
+}
