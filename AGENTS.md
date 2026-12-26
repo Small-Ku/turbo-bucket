@@ -47,7 +47,7 @@ Add a new JSON file in `bucket/<app-name>.json` following the Scoop manifest for
 |-------|------|-------------|
 | `shortcuts` | array | Start menu shortcuts `[["exe", "Name"]]` |
 | `bin` | array | CLI executables `[["path\\to\\exe", "command_name"]]` |
-| `depends` | array | Dependencies (e.g., `["pnpm", "nodejs"]`) |
+| `depends` | array | Dependencies (e.g., `["git"]`) |
 | `architecture` | object | Per-architecture URLs/hashes (`64bit`, `arm64`) |
 | `extract_dir` | string | Directory to extract after download |
 | `pre_install` | array | PowerShell scripts to run before installation |
@@ -57,7 +57,7 @@ Add a new JSON file in `bucket/<app-name>.json` following the Scoop manifest for
 | `notes` | string | Additional user information |
 | `checkver` | object or string | Update checker configuration |
 | `autoupdate` | object | Auto-update instructions |
-| `installer` | object | Custom installer script (used with package managers like pnpm) |
+| `installer` | object | Custom installer script when a manifest needs one |
 | `post_uninstall` | string or array | Scripts to run after uninstall |
 
 ### 2. Manifest Examples
@@ -109,18 +109,16 @@ Scoop automatically detects the system architecture and uses the appropriate URL
 #### CLI App with Dependencies
 ```json
 {
-  "version": "1.0.634",
-  "description": "The world's strongest free coding agent",
-  "homepage": "https://codebuff.com/",
-  "license": "Apache-2.0",
-  "url": "http://www.gstatic.com/generate_204#/dummy",
+  "version": "1.0.0",
+  "description": "Example native CLI application",
+  "homepage": "https://example.com/",
+  "license": "MIT",
+  "url": "https://example.com/releases/v1.0.0/app-win-x64.zip",
   "hash": "sha256-hash",
-  "bin": [["node_modules\\.bin\\codebuff.ps1", "codebuff"]],
-  "installer": { "script": "pushd $original_dir; pnpm add codebuff@$version; popd;" },
-  "post_uninstall": "pnpm store prune",
-  "depends": ["pnpm", "nodejs"],
-  "checkver": { "url": "https://registry.npmjs.org/codebuff/latest", "jsonpath": "$.version" },
-  "autoupdate": { "installer": { "script": "..." } }
+  "bin": [["bin\\app.exe", "app"]],
+  "depends": ["git"],
+  "checkver": "github",
+  "autoupdate": { "url": "https://example.com/releases/v$version/app-win-x64.zip" }
 }
 ```
 
@@ -323,7 +321,7 @@ git commit -m "update(<app-name>): <version>"
 
 Examples:
 - `add(maaend): 2.3.0` - Adding new app maaend version 2.3.0
-- `update(letta-code): 0.21.1` - Updating letta-code to version 0.21.1
+- `update(codex): 0.180.0` - Updating codex to version 0.180.0
 - `add(imageglass-beta): 10.0.0.314-beta-1` - Adding new app with beta version
 
 ### Workflow
@@ -351,7 +349,7 @@ npx biome format bucket/
 
 ### Naming Conventions
 
-- Manifest filename: lowercase with hyphens (e.g., `ddu.json`, `gemini-cli.json`)
+- Manifest filename: lowercase with hyphens (e.g., `ddu.json`, `imageglass-edge.json`)
 - App name in manifest: match the filename
 - Version: follow semver for scoop version checking
 
